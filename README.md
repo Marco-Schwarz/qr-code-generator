@@ -1,75 +1,52 @@
-# React + TypeScript + Vite
+﻿# QR Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+QR Studio erstellt QR-Codes für URLs und Freitext direkt im Browser. Farben, Punkt- und Eckformen, Logo, Außenrand, Fehlerkorrektur und Ausgabegröße sind einstellbar. Die Vorschau prüft den erzeugten Code lokal und meldet häufige Probleme mit Kontrast, Rand und Logo.
 
-Currently, two official plugins are available:
+## Installation und Start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Vorausgesetzt wird Node.js 24 LTS mit npm. Unter PowerShell die folgenden Befehle im Projektordner ausführen.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Die im Terminal angezeigte lokale Adresse im Browser öffnen. Auf macOS und Linux `npm` verwenden.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Den Produktionsstand erzeugen und lokal öffnen.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm.cmd run build
+npm.cmd run preview
 ```
+
+Der Build liegt in `dist/`. Die Anwendung benötigt zur Laufzeit lediglich einen lokalen statischen Webserver. Sie verwendet keine externen Dienste, CDN-Ressourcen oder Tracker. QR-Inhalte, Logos und Einstellungen werden im Browser gespeichert. **Zurücksetzen** stellt die Standards wieder her und entfernt das gespeicherte Logo.
+
+## Export für Bildschirm und Druck
+
+- **PNG** exportiert eine quadratische Datei mit 256 bis 4.096 Pixeln je Seite. Die Druckgröße bestimmt die eingebettete Pixeldichte. Druckprogramme können die resultierende Größe beim Import überschreiben oder die Metadaten ignorieren.
+- **SVG** enthält den QR-Code als skalierbare Vektorgrafik mit der eingestellten Druckgröße in Millimetern. SVG-Logos bleiben Vektorgrafiken. Der PNG-Export rasterisiert sie in der gewählten Ausgabeauflösung.
+- Beide Formate übernehmen die Transparenz und dasselbe Design aus der Vorschau. Das Schachbrett ist eine Vorschauhilfe.
+- Rasterlogos aus PNG, JPEG oder WebP mit höchstens 10 MB werden lokal als PNG mit höchstens 512 Pixeln an der längsten Seite eingebettet.
+- SVG-Logos bis 1 MB unterstützen statische Vektorformen, Verläufe, Masken und einfache Inline-Formatierung. Skripte, externe Referenzen, Stylesheets, Animationen und eingebettete Bilder werden entfernt. Für Logos mit komplexer Gestaltung empfiehlt sich der Export der sichtbaren Formen als Pfade.
+- Bei Transparenz stehen Weiß, Schwarz, Schachbrett und eine eigene HEX-Farbe für die Vorschau zur Wahl. Die lokale Scanprüfung dekodiert den QR-Code auf der gewählten Farbe und weist Weiß und Schwarz separat aus. Beim Schachbrett verwendet sie Weiß als Prüffarbe. Beide Exportformate behalten ihre Transparenz.
+- Für Druckprodukte vor der Freigabe auf dem vorgesehenen Material und mit einem echten Scanner testen.
+
+## Prüfungen
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+```
+
+Die Browser-Funktionstests verwenden standardmäßig installiertes Google Chrome. Für einen anderen Chromium-Browser kann `QR_TEST_CHROMIUM` auf dessen ausführbare Datei zeigen.
+
+## Abhängigkeiten
+
+- `qr-code-styling` erzeugt die gestaltete SVG-Grafik.
+- `qrcode-generator` ermittelt die Modulzahl des Byte-kodierten Inhalts für den Außenrand.
+- `jsqr` prüft die Scanbarkeit lokal.
+- `lucide-react` liefert die Symbole der Oberfläche.
+- `playwright-core` führt die Browser-Funktionstests aus und wird nur für die Entwicklung benötigt.
