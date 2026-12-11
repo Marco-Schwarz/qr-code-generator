@@ -3,22 +3,29 @@ import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import type { Browser, Download, Page } from 'playwright-core'
-import { createServer } from 'vite'
-import type { ViteDevServer } from 'vite'
+import { createServer, preview } from 'vite'
 
-let server: ViteDevServer
+let server: { close: () => Promise<void> } | undefined
 let browser: Browser
 let url: string
 
 before(async () => {
-  server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
-  await server.listen()
-  const address = server.httpServer?.address()
-  assert(address && typeof address !== 'string')
-  url = `http://127.0.0.1:${address.port}`
-  browser = await chromium.launch({
-    ...(process.env.QR_TEST_CHROMIUM ? { executablePath: process.env.QR_TEST_CHROMIUM } : { channel: 'chrome' }),
-  })
+  const options = { host: '127.0.0.1', port: 0 }
+  if (process.env.QR_TEST_PREVIEW === '1') {
+    const previewServer = await preview({ preview: options, logLevel: 'error' })
+    server = previewServer
+    url = previewServer.resolvedUrls.local[0]
+    assert.equal(new URL(url).pathname, '/qr-code-generator/')
+  } else {
+    const devServer = await createServer({ server: options, logLevel: 'error' })
+    server = devServer
+    await devServer.listen()
+    url = devServer.resolvedUrls?.local[0] ?? ''
+  }
+  assert(url)
+  const executablePath = process.env.QR_TEST_CHROMIUM
+  const channel = process.env.CI || executablePath ? undefined : 'chrome'
+  browser = await chromium.launch({ executablePath, channel })
 })
 
 after(async () => {
@@ -45,7 +52,7 @@ test('Unicode, lokale Speicherung, Zurücksetzen und mobile Ansicht', async () =
     const external: string[] = []
     await page.route('**/*', (route) => {
       const request = route.request().url()
-      if (request.startsWith(`${url}/`)) return route.continue()
+      if (request.startsWith(url)) return route.continue()
       external.push(request)
       return route.abort()
     })

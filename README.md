@@ -2,6 +2,9 @@
 
 QR Studio erstellt QR-Codes für URLs und Freitext direkt im Browser. Farben, Punkt- und Eckformen, Logo, Außenrand, Fehlerkorrektur und Ausgabegröße sind einstellbar. Die Vorschau prüft den erzeugten Code lokal und meldet häufige Probleme mit Kontrast, Rand und Logo.
 
+- [Anwendung auf GitHub Pages öffnen](https://marco-schwarz.github.io/qr-code-generator/) (nach der Veröffentlichung)
+- Die Oberfläche passt sich an Desktop- und Mobilansichten an. Einstellungen werden im Browser gespeichert.
+
 ## Installation und Start
 
 Vorausgesetzt wird Node.js 24 LTS mit npm. Unter PowerShell die folgenden Befehle im Projektordner ausführen.
@@ -20,7 +23,7 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-Der Build liegt in `dist/`. Die Anwendung benötigt zur Laufzeit lediglich einen lokalen statischen Webserver. Sie verwendet keine externen Dienste, CDN-Ressourcen oder Tracker. QR-Inhalte, Logos und Einstellungen werden im Browser gespeichert. **Zurücksetzen** stellt die Standards wieder her und entfernt das gespeicherte Logo.
+Der Build liegt in `dist/`. Vite zeigt die Vorschau unter dem Basispfad `/qr-code-generator/` an, den auch GitHub Pages verwendet.
 
 ## Export für Bildschirm und Druck
 
@@ -41,12 +44,29 @@ npm.cmd test
 npm.cmd run build
 ```
 
-Die Browser-Funktionstests verwenden standardmäßig installiertes Google Chrome. Für einen anderen Chromium-Browser kann `QR_TEST_CHROMIUM` auf dessen ausführbare Datei zeigen.
+Die Browser-Funktionstests verwenden lokal standardmäßig installiertes Google Chrome. Für einen anderen Chromium-Browser kann `QR_TEST_CHROMIUM` auf dessen ausführbare Datei zeigen. Nach dem Build lassen sich alle Tests gegen die Produktionsvorschau ausführen.
 
-## Abhängigkeiten
+```powershell
+$env:QR_TEST_PREVIEW = '1'
+npm.cmd test
+Remove-Item Env:QR_TEST_PREVIEW
+```
 
+GitHub Actions führt die Browser-Tests mit dem von Playwright bereitgestellten Chromium gegen den Produktionsbuild aus. Nach erfolgreicher CI kann der Workflow `dist/` von `main` aus über GitHub Pages veröffentlichen.
+
+## Datenschutz
+
+GitHub Pages liefert die statischen Dateien der Anwendung aus. QR-Inhalte, Logos und Einstellungen verarbeitet die Anwendung direkt im Browser und speichert sie im lokalen Browserspeicher. **Zurücksetzen** stellt die Standardwerte wieder her und entfernt das gespeicherte Logo. Für Erstellung, Scanprüfung und Export sind weder externe APIs noch CDN-Ressourcen, Trackingdienste oder ein Benutzerkonto erforderlich.
+
+## Technologien
+
+- React und TypeScript bilden die Oberfläche, Vite startet die Entwicklungsumgebung und erstellt den statischen Produktionsbuild.
 - `qr-code-styling` erzeugt die gestaltete SVG-Grafik.
 - `qrcode-generator` ermittelt die Modulzahl des Byte-kodierten Inhalts für den Außenrand.
 - `jsqr` prüft die Scanbarkeit lokal.
 - `lucide-react` liefert die Symbole der Oberfläche.
 - `playwright-core` führt die Browser-Funktionstests aus und wird nur für die Entwicklung benötigt.
+
+## Lizenz
+
+[MIT-Lizenz](LICENSE), Copyright 2026 Marco Schwarz.
